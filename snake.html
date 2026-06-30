@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake — Steam Edition</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1b2838;
+    font-family: 'Arial', sans-serif;
+    color: #c6d4df;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    user-select: none;
+  }
+
+  /* ===== HEADER ===== */
+  .game-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .steam-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .game-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .game-title span { color: #67c1f5; }
+
+  /* ===== STATS BAR ===== */
+  .stats-bar {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 14px;
+    background: #16202d;
+    border: 1px solid #2a3f5f;
+    border-radius: 4px;
+    padding: 10px 28px;
+    width: 502px;
+    justify-content: space-between;
+  }
+  .stat { text-align: center; }
+  .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #8f98a0; margin-bottom: 2px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: #67c1f5; }
+  .stat-value.gold { color: #d2e885; }
+
+  /* ===== CANVAS WRAPPER ===== */
+  .canvas-wrap {
+    position: relative;
+    border: 2px solid #2a3f5f;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(103,193,245,0.08), 0 0 0 1px #0d1117;
+  }
+  canvas {
+    display: block;
+    background: #0d1117;
+  }
+
+  /* ===== OVERLAY (start / pause / game over) ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 18, 29, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    backdrop-filter: blur(2px);
+    transition: opacity 0.2s;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-icon { font-size: 54px; line-height: 1; }
+  .overlay-title { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+  .overlay-sub { font-size: 13px; color: #8f98a0; text-align: center; line-height: 1.6; }
+  .overlay-score { font-size: 18px; color: #67c1f5; font-weight: 700; }
+  .btn-play {
+    margin-top: 6px;
+    background: linear-gradient(to bottom, #4c7f1e, #3a6117);
+    color: #d2e885;
+    border: none;
+    padding: 12px 36px;
+    border-radius: 3px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .btn-play:hover { filter: brightness(1.2); }
+
+  /* ===== CONTROLS ===== */
+  .controls-info {
+    margin-top: 14px;
+    display: flex;
+    gap: 20px;
+    font-size: 11px;
+    color: #4a5a6b;
+    align-items: center;
+  }
+  .key {
+    display: inline-block;
+    background: #16202d;
+    border: 1px solid #2a3f5f;
+    border-bottom: 3px solid #2a3f5f;
+    color: #8f98a0;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 2px;
+  }
+
+  /* ===== MOBILE D-PAD ===== */
+  .dpad {
+    margin-top: 18px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .dpad-row { display: flex; gap: 4px; }
+  .dpad-btn {
+    width: 52px; height: 52px;
+    background: #16202d;
+    border: 1px solid #2a3f5f;
+    border-radius: 4px;
+    color: #c6d4df;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dpad-btn:active { background: #263d52; }
+  @media (max-width: 560px) {
+    .dpad { display: flex; }
+    .stats-bar { width: 320px; padding: 8px 16px; gap: 12px; }
+    .stat-value { font-size: 18px; }
+  }
+
+  /* ===== LEVEL UP FLASH ===== */
+  @keyframes levelFlash {
+    0%   { opacity: 1; transform: scale(1); }
+    50%  { opacity: 0.6; transform: scale(1.08); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .level-flash { animation: levelFlash 0.4s ease; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="game-header">
+  <div class="steam-icon">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="17" fill="#67c1f5"/>
+      <circle cx="18" cy="18" r="10" fill="#1b2838"/>
+      <circle cx="18" cy="18" r="5" fill="#67c1f5"/>
+    </svg>
+  </div>
+  <h1 class="game-title">STE<span>A</span>M SNAKE</h1>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-label">Puntuación</div>
+    <div class="stat-value" id="score">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Mejor</div>
+    <div class="stat-value gold" id="best">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Nivel</div>
+    <div class="stat-value" id="level">1</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Velocidad</div>
+    <div class="stat-value" id="speed-label">1x</div>
+  </div>
+</div>
+
+<!-- CANVAS -->
+<div class="canvas-wrap">
+  <canvas id="gameCanvas" width="500" height="500"></canvas>
+
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-icon">🐍</div>
+    <div class="overlay-title" id="overlay-title">Steam Snake</div>
+    <div class="overlay-sub" id="overlay-sub">
+      Usa las flechas del teclado o WASD para moverte.<br>
+      Come comida para crecer y sumar puntos.
+    </div>
+    <div class="overlay-score hidden" id="overlay-score"></div>
+    <button class="btn-play" id="btn-start">▶ Jugar</button>
+  </div>
+</div>
+
+<!-- KEYBOARD HINTS -->
+<div class="controls-info">
+  <span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> o flechas — mover</span>
+  <span><span class="key">P</span> — pausa</span>
+  <span><span class="key">R</span> — reiniciar</span>
+</div>
+
+<!-- MOBILE D-PAD -->
+<div class="dpad" id="dpad">
+  <div class="dpad-row">
+    <div class="dpad-btn" id="d-up">▲</div>
+  </div>
+  <div class="dpad-row">
+    <div class="dpad-btn" id="d-left">◀</div>
+    <div class="dpad-btn" id="d-down">▼</div>
+    <div class="dpad-btn" id="d-right">▶</div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx    = canvas.getContext('2d');
+
+  const COLS = 25, ROWS = 25;
+  const CELL = canvas.width / COLS; // 20px
+
+  // Colors
+  const C = {
+    bg:        '#0d1117',
+    grid:      '#111a24',
+    snakeHead: '#67c1f5',
+    snakeBody: '#4a8fa8',
+    snakeDark: '#2a5f74',
+    food:      '#d2e885',
+    foodGlow:  '#a8b850',
+    bonus:     '#e85c4a',
+    bonusGlow: '#ff8c6a',
+    text:      '#c6d4df',
+    overlay:   'rgba(13,18,29,0.85)',
+  };
+
+  // State
+  let snake, dir, nextDir, food, bonusFood, score, best, level, gameLoop, running, paused, frameCount;
+  best = parseInt(localStorage.getItem('steamSnakeBest') || '0');
+  document.getElementById('best').textContent = best;
+
+  function initGame() {
+    snake = [
+      {x:12, y:12},
+      {x:11, y:12},
+      {x:10, y:12},
+    ];
+    dir      = {x:1, y:0};
+    nextDir  = {x:1, y:0};
+    score    = 0;
+    level    = 1;
+    frameCount = 0;
+    bonusFood  = null;
+    bonusTicks = 0;
+    updateHUD();
+    placeFood();
+  }
+
+  function placeFood() {
+    let pos;
+    do {
+      pos = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)};
+    } while (snake.some(s => s.x===pos.x && s.y===pos.y));
+    food = pos;
+  }
+
+  function placeBonusFood() {
+    let pos;
+    do {
+      pos = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)};
+    } while (snake.some(s=>s.x===pos.x&&s.y===pos.y) || (food.x===pos.x&&food.y===pos.y));
+    bonusFood  = pos;
+    bonusTicks = 80; // disappears after N frames
+  }
+
+  let bonusTicks = 0;
+
+  function getSpeed() {
+    // frames between moves (lower = faster)
+    return Math.max(4, 10 - (level - 1));
+  }
+
+  function updateHUD() {
+    document.getElementById('score').textContent  = score;
+    document.getElementById('best').textContent   = best;
+    document.getElementById('level').textContent  = level;
+    document.getElementById('speed-label').textContent = level + 'x';
+  }
+
+  // ===== DRAW =====
+  function draw() {
+    // Background
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Grid lines
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth   = 0.5;
+    for (let x = 0; x <= COLS; x++) {
+      ctx.beginPath(); ctx.moveTo(x*CELL, 0); ctx.lineTo(x*CELL, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y <= ROWS; y++) {
+      ctx.beginPath(); ctx.moveTo(0, y*CELL); ctx.lineTo(canvas.width, y*CELL); ctx.stroke();
+    }
+
+    // Food glow
+    const pulse = 0.7 + 0.3 * Math.sin(frameCount * 0.15);
+    ctx.save();
+    ctx.shadowColor = C.foodGlow;
+    ctx.shadowBlur  = 14 * pulse;
+    ctx.fillStyle   = C.food;
+    roundRect(food.x*CELL+2, food.y*CELL+2, CELL-4, CELL-4, 4);
+    ctx.fill();
+    ctx.restore();
+
+    // Bonus food
+    if (bonusFood) {
+      const bp = 0.6 + 0.4 * Math.sin(frameCount * 0.25);
+      ctx.save();
+      ctx.shadowColor = C.bonusGlow;
+      ctx.shadowBlur  = 16 * bp;
+      ctx.fillStyle   = C.bonus;
+      // Star shape
+      drawStar(bonusFood.x*CELL + CELL/2, bonusFood.y*CELL + CELL/2, 5, CELL/2-2, CELL/4);
+      ctx.restore();
+
+      // Countdown bar under bonus cell
+      const pct = bonusTicks / 80;
+      ctx.fillStyle = 'rgba(232,92,74,0.3)';
+      ctx.fillRect(bonusFood.x*CELL, (bonusFood.y+1)*CELL-3, CELL, 3);
+      ctx.fillStyle = C.bonus;
+      ctx.fillRect(bonusFood.x*CELL, (bonusFood.y+1)*CELL-3, CELL*pct, 3);
+    }
+
+    // Snake
+    snake.forEach((seg, i) => {
+      const isHead = i === 0;
+      const t = i / snake.length;
+
+      // Color gradient body
+      if (isHead) {
+        ctx.fillStyle = C.snakeHead;
+        ctx.save();
+        ctx.shadowColor = '#67c1f5';
+        ctx.shadowBlur  = 10;
+      } else {
+        const r = Math.round(74  + (42-74)*t);
+        const g = Math.round(143 + (95-143)*t);
+        const b = Math.round(168 + (116-168)*t);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+      }
+
+      roundRect(seg.x*CELL+1, seg.y*CELL+1, CELL-2, CELL-2, isHead ? 5 : 3);
+      ctx.fill();
+      if (isHead) ctx.restore();
+
+      // Head eyes
+      if (isHead) {
+        ctx.fillStyle = '#0d1117';
+        const ex = dir.x === 0 ? [4, CELL-6] : (dir.x > 0 ? [CELL-6, CELL-6] : [4, 4]);
+        const ey = dir.y === 0 ? [4, 4]       : (dir.y > 0 ? [CELL-6, CELL-6] : [4, 4]);
+        // simplified: two dots
+        const ox = dir.x, oy = dir.y;
+        const px = seg.x*CELL + CELL/2 + ox*(CELL*0.28);
+        const py = seg.y*CELL + CELL/2 + oy*(CELL*0.28);
+        const side = { x: oy, y: ox };
+        ctx.beginPath(); ctx.arc(px + side.x*4, py + side.y*4, 2, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px - side.x*4, py - side.y*4, 2, 0, Math.PI*2); ctx.fill();
+      }
+    });
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y);
+    ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+    ctx.lineTo(x+w, y+h-r);
+    ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    ctx.lineTo(x+r, y+h);
+    ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+    ctx.lineTo(x, y+r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+  }
+
+  function drawStar(cx, cy, spikes, outerR, innerR) {
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot)*outerR, cy + Math.sin(rot)*outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot)*innerR, cy + Math.sin(rot)*innerR);
+      rot += step;
+    }
+    ctx.lineTo(cx, cy - outerR);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // ===== UPDATE =====
+  function update() {
+    frameCount++;
+
+    if (bonusFood && bonusTicks > 0) {
+      bonusTicks--;
+      if (bonusTicks <= 0) bonusFood = null;
+    }
+
+    if (frameCount % getSpeed() !== 0) return;
+
+    dir = { ...nextDir };
+
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+    // Wall collision
+    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) { endGame(); return; }
+    // Self collision
+    if (snake.some(s => s.x === head.x && s.y === head.y)) { endGame(); return; }
+
+    snake.unshift(head);
+
+    // Eat food
+    if (head.x === food.x && head.y === food.y) {
+      score += level * 10;
+      if (score > best) { best = score; localStorage.setItem('steamSnakeBest', best); }
+      // Level up every 5 foods
+      if (snake.length % 5 === 0) { level++; }
+      // Spawn bonus every 3 foods
+      if (snake.length % 3 === 2 && !bonusFood) placeBonusFood();
+      placeFood();
+      updateHUD();
+    } else if (bonusFood && head.x === bonusFood.x && head.y === bonusFood.y) {
+      score += level * 50;
+      if (score > best) { best = score; localStorage.setItem('steamSnakeBest', best); }
+      bonusFood = null;
+      updateHUD();
+    } else {
+      snake.pop();
+    }
+  }
+
+  function gameFrame() {
+    if (!paused) { update(); draw(); }
+    gameLoop = requestAnimationFrame(gameFrame);
+  }
+
+  function startGame() {
+    initGame();
+    document.getElementById('overlay').classList.add('hidden');
+    running = true;
+    paused  = false;
+    if (gameLoop) cancelAnimationFrame(gameLoop);
+    gameLoop = requestAnimationFrame(gameFrame);
+  }
+
+  function endGame() {
+    running = false;
+    cancelAnimationFrame(gameLoop);
+    // Final draw
+    draw();
+    // Dark overlay flash
+    ctx.fillStyle = 'rgba(232,92,74,0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const overlay = document.getElementById('overlay');
+    document.getElementById('overlay-title').textContent = '¡Juego terminado!';
+    document.getElementById('overlay-sub').textContent   = '';
+    const sc = document.getElementById('overlay-score');
+    sc.textContent = `Puntuación: ${score}  |  Mejor: ${best}`;
+    sc.classList.remove('hidden');
+    document.getElementById('btn-start').textContent = '▶ Jugar de nuevo';
+    document.getElementById('overlay-icon').textContent = '💀';
+    overlay.classList.remove('hidden');
+  }
+
+  function togglePause() {
+    if (!running) return;
+    paused = !paused;
+    if (paused) {
+      const overlay = document.getElementById('overlay');
+      document.getElementById('overlay-title').textContent = 'Pausado';
+      document.getElementById('overlay-sub').textContent   = 'Presiona P para continuar';
+      document.getElementById('overlay-score').classList.add('hidden');
+      document.getElementById('btn-start').textContent = '▶ Continuar';
+      document.getElementById('overlay-icon').textContent = '⏸';
+      overlay.classList.remove('hidden');
+    } else {
+      document.getElementById('overlay').classList.add('hidden');
+    }
+  }
+
+  // ===== INPUT =====
+  document.addEventListener('keydown', e => {
+    switch(e.key) {
+      case 'ArrowUp':    case 'w': case 'W': if(dir.y===0){ nextDir={x:0,y:-1}; } e.preventDefault(); break;
+      case 'ArrowDown':  case 's': case 'S': if(dir.y===0){ nextDir={x:0,y:1};  } e.preventDefault(); break;
+      case 'ArrowLeft':  case 'a': case 'A': if(dir.x===0){ nextDir={x:-1,y:0}; } e.preventDefault(); break;
+      case 'ArrowRight': case 'd': case 'D': if(dir.x===0){ nextDir={x:1,y:0};  } e.preventDefault(); break;
+      case 'p': case 'P': togglePause(); break;
+      case 'r': case 'R': if(running || paused) startGame(); break;
+    }
+  });
+
+  // Mobile D-pad
+  document.getElementById('d-up').addEventListener('click',    () => { if(dir.y===0) nextDir={x:0,y:-1}; });
+  document.getElementById('d-down').addEventListener('click',  () => { if(dir.y===0) nextDir={x:0,y:1}; });
+  document.getElementById('d-left').addEventListener('click',  () => { if(dir.x===0) nextDir={x:-1,y:0}; });
+  document.getElementById('d-right').addEventListener('click', () => { if(dir.x===0) nextDir={x:1,y:0}; });
+
+  // Start button
+  document.getElementById('btn-start').addEventListener('click', () => {
+    if (paused) { togglePause(); }
+    else        { startGame(); }
+  });
+
+  // Show dpad on touch devices
+  if ('ontouchstart' in window) {
+    document.getElementById('dpad').style.display = 'flex';
+  }
+
+  // Initial draw
+  initGame();
+  draw();
+</script>
+</body>
+</html>

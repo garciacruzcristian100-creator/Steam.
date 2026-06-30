@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steam - Tienda</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Arial', 'Helvetica Neue', sans-serif;
+    background: #1b2838;
+    color: #c6d4df;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+  button { cursor: pointer; font-family: inherit; }
+
+  /* ===== HEADER TOP BAR ===== */
+  .header-topbar {
+    background: #000;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 4px 16px;
+    font-size: 11px;
+    color: #8f98a0;
+    gap: 12px;
+  }
+  .header-topbar a { color: #8f98a0; }
+  .header-topbar a:hover { color: #67c1f5; }
+
+  /* ===== MAIN NAV ===== */
+  .nav {
+    background: #171a21;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    border-bottom: 2px solid #000;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px 12px 0;
+    margin-right: 8px;
+    border-right: 1px solid #2a3f5f;
+  }
+  .nav-logo svg { flex-shrink: 0; }
+  .nav-logo-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    align-items: stretch;
+    flex: 1;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    height: 52px;
+    color: #c6d4df;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    transition: color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .nav-link:hover { color: #fff; background: #263d52; }
+  .nav-link.active { color: #fff; }
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: #67c1f5;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+  .btn-install {
+    background: linear-gradient(to bottom, #4c7f1e, #3a6117);
+    color: #d2e885;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: filter 0.15s;
+  }
+  .btn-install:hover { filter: brightness(1.15); }
+  .btn-login {
+    background: transparent;
+    border: 1px solid #4a5a6b;
+    color: #c6d4df;
+    padding: 7px 16px;
+    border-radius: 2px;
+    font-size: 12px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-login:hover { border-color: #67c1f5; color: #67c1f5; }
+
+  /* ===== SEARCH BAR ===== */
+  .search-bar {
+    background: #16202d;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #0d1117;
+  }
+  .search-input-wrap {
+    flex: 1;
+    max-width: 400px;
+    position: relative;
+    margin-left: auto;
+  }
+  .search-input {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #2a3f5f;
+    color: #c6d4df;
+    padding: 6px 36px 6px 10px;
+    border-radius: 2px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: #67c1f5; }
+  .search-input::placeholder { color: #4a5a6b; }
+  .search-icon {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: #4a5a6b;
+    font-size: 14px;
+  }
+
+  /* ===== FEATURED HERO ===== */
+  .hero-section { background: #1b2838; }
+  .hero-label {
+    padding: 10px 16px 6px;
+    font-size: 11px;
+    color: #8f98a0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .hero-wrap {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 16px;
+  }
+  .hero-main {
+    flex: 1;
+    position: relative;
+    border-radius: 3px;
+    overflow: hidden;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, #0f2a3c 0%, #1a3d5c 40%, #0d1e2d 100%);
+  }
+  .hero-grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(103,193,245,0.03) 40px, rgba(103,193,245,0.03) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(103,193,245,0.03) 40px, rgba(103,193,245,0.03) 41px);
+  }
+  .hero-glow {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(103,193,245,0.12) 0%, transparent 70%);
+    top: -100px; right: -50px;
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    padding: 24px;
+    background: linear-gradient(to top, rgba(13,18,29,0.95) 0%, rgba(13,18,29,0.5) 60%, transparent 100%);
+  }
+  .hero-platform-icons { display: flex; gap: 6px; margin-bottom: 10px; }
+  .platform-icon {
+    width: 18px; height: 18px;
+    background: rgba(103,193,245,0.2);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #67c1f5;
+  }
+  .hero-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+  .hero-tags { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tag {
+    background: rgba(103,193,245,0.12);
+    border: 1px solid rgba(103,193,245,0.25);
+    color: #67c1f5;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 11px;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-price-block { display: flex; align-items: center; gap: 8px; }
+  .discount-badge {
+    background: #4c6b22;
+    color: #d2e885;
+    padding: 5px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 2px;
+  }
+  .prices { display: flex; flex-direction: column; gap: 2px; }
+  .price-orig { color: #738895; text-decoration: line-through; font-size: 11px; }
+  .price-final { color: #acdbf5; font-size: 20px; font-weight: 700; }
+  .btn-add-cart {
+    background: linear-gradient(to bottom, #4c7f1e, #3a6117);
+    color: #d2e885;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: filter 0.15s;
+    white-space: nowrap;
+  }
+  .btn-add-cart:hover { filter: brightness(1.15); }
+
+  /* ===== HERO SIDEBAR ===== */
+  .hero-sidebar { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; }
+  .sidebar-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    background: #16202d;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 1px solid transparent;
+  }
+  .sidebar-item:hover { background: #263d52; border-color: #2a3f5f; }
+  .sidebar-item.active { background: #1b4a6b; border-color: #67c1f5; }
+  .sidebar-thumb {
+    width: 84px; height: 47px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .sidebar-info { flex: 1; overflow: hidden; }
+  .sidebar-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c6d4df;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .sidebar-price { font-size: 11px; color: #acdbf5; }
+  .sidebar-disc { color: #d2e885; background: #4c6b22; padding: 1px 4px; border-radius: 1px; font-size: 10px; margin-right: 4px; }
+
+  /* ===== TABS ===== */
+  .tabs {
+    background: #16202d;
+    display: flex;
+    border-bottom: 1px solid #0d1117;
+    overflow-x: auto;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 12px 18px;
+    font-size: 12px;
+    color: #8f98a0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab:hover { color: #c6d4df; }
+  .tab.active { color: #fff; border-bottom-color: #67c1f5; }
+
+  /* ===== CONTENT WRAPPER ===== */
+  .content-wrap { display: flex; gap: 0; }
+  .main-content { flex: 1; min-width: 0; }
+  .right-sidebar { width: 200px; flex-shrink: 0; background: #16202d; border-left: 1px solid #0d1117; }
+
+  /* ===== SALE BANNER ===== */
+  .sale-banner {
+    margin: 14px 16px 0;
+    background: linear-gradient(to right, #1b3a4e, #142030);
+    border: 1px solid #2a3f5f;
+    border-radius: 3px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sale-banner-text h3 { color: #67c1f5; font-size: 16px; margin-bottom: 4px; }
+  .sale-banner-text p { color: #8f98a0; font-size: 12px; }
+  .btn-browse {
+    background: #4a7ba8;
+    color: #fff;
+    border: none;
+    padding: 9px 22px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-browse:hover { background: #5a8dbd; }
+
+  /* ===== SECTION ===== */
+  .section { padding: 18px 16px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #2a3f5f;
+    padding-bottom: 8px;
+  }
+  .section-title {
+    font-size: 13px;
+    color: #c6d4df;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    display: block;
+    width: 3px; height: 14px;
+    background: #67c1f5;
+    border-radius: 1px;
+  }
+  .section-more { font-size: 11px; color: #4a7ba8; }
+  .section-more:hover { color: #67c1f5; }
+
+  /* ===== GAME CARDS GRID ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+  }
+  .game-card {
+    background: #16202d;
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid #0d1117;
+    transition: transform 0.12s, border-color 0.12s;
+  }
+  .game-card:hover { transform: translateY(-3px); border-color: #2a3f5f; }
+  .game-card-img { width: 100%; height: 100px; display: block; }
+  .game-card-body { padding: 8px 10px 10px; }
+  .game-card-name {
+    font-size: 12px;
+    color: #c6d4df;
+    font-weight: 600;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .game-card-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .game-card-genres { font-size: 10px; color: #738895; }
+  .price-group { display: flex; align-items: center; gap: 4px; }
+  .badge-disc {
+    background: #4c6b22;
+    color: #d2e885;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 1px;
+  }
+  .p-crossed { color: #738895; text-decoration: line-through; font-size: 10px; }
+  .p-now { color: #acdbf5; font-size: 13px; font-weight: 700; }
+  .p-free { color: #4dce52; font-size: 13px; font-weight: 700; }
+
+  /* ===== SPECIALS ROW (wide cards) ===== */
+  .specials-list { display: flex; flex-direction: column; gap: 6px; }
+  .special-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #16202d;
+    border: 1px solid #0d1117;
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .special-item:hover { border-color: #2a3f5f; }
+  .special-img { width: 184px; height: 69px; flex-shrink: 0; }
+  .special-info { flex: 1; padding: 8px 12px; min-width: 0; }
+  .special-name { font-size: 13px; font-weight: 700; color: #c6d4df; margin-bottom: 4px; }
+  .special-reviews { font-size: 11px; color: #66c0f4; margin-bottom: 4px; }
+  .special-price-col {
+    width: 110px;
+    flex-shrink: 0;
+    background: #0d1117;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    gap: 3px;
+  }
+  .special-disc { background: #4c6b22; color: #d2e885; font-size: 16px; font-weight: 700; padding: 4px 8px; border-radius: 2px; }
+  .special-prices { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+  .special-orig { color: #738895; text-decoration: line-through; font-size: 11px; }
+  .special-final { color: #acdbf5; font-size: 14px; font-weight: 700; }
+
+  /* ===== RIGHT SIDEBAR ===== */
+  .right-sidebar { padding: 0; }
+  .rs-section { padding: 14px 12px; border-bottom: 1px solid #0d1117; }
+  .rs-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8f98a0; margin-bottom: 10px; }
+  .rs-tag {
+    display: inline-block;
+    background: #1b3a4e;
+    color: #67c1f5;
+    border: 1px solid rgba(103,193,245,0.2);
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-size: 11px;
+    margin: 0 4px 4px 0;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .rs-tag:hover { background: #263d52; }
+  .rs-news-item { margin-bottom: 10px; }
+  .rs-news-date { font-size: 10px; color: #4a5a6b; margin-bottom: 2px; }
+  .rs-news-title { font-size: 12px; color: #8fafe0; cursor: pointer; line-height: 1.4; }
+  .rs-news-title:hover { color: #67c1f5; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: #171a21;
+    border-top: 2px solid #0d1117;
+    padding: 24px 16px;
+    text-align: center;
+  }
+  .footer-logo { font-size: 20px; font-weight: 700; color: #4a5a6b; letter-spacing: 2px; margin-bottom: 12px; }
+  .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+  .footer-links a { font-size: 11px; color: #4a5a6b; transition: color 0.12s; }
+  .footer-links a:hover { color: #8f98a0; }
+  .footer-copy { font-size: 11px; color: #4a5a6b; line-height: 1.7; max-width: 700px; margin: 0 auto; }
+  .footer-copy span { display: block; margin-bottom: 4px; }
+
+  /* ===== FAKE ART BACKGROUNDS ===== */
+  .art-purple   { background: linear-gradient(135deg,#1a0a2e 0%,#6b0f91 55%,#e91e8c 100%); }
+  .art-blue     { background: linear-gradient(135deg,#0d1b2a 0%,#1a3d5c 55%,#0080ff 100%); }
+  .art-orange   { background: linear-gradient(135deg,#1a0a00 0%,#8b3a0d 55%,#e65c00 100%); }
+  .art-green    { background: linear-gradient(135deg,#0a1a0a 0%,#1a4a1a 55%,#2e8b57 100%); }
+  .art-gold     { background: linear-gradient(135deg,#1a1a0a 0%,#4a4a0d 55%,#c8b400 100%); }
+  .art-red      { background: linear-gradient(135deg,#1a0a0a 0%,#5a0a0a 55%,#cc2222 100%); }
+  .art-teal     { background: linear-gradient(135deg,#001a1a 0%,#004444 55%,#008888 100%); }
+  .art-pink     { background: linear-gradient(135deg,#1a001a 0%,#440044 55%,#cc44cc 100%); }
+  .art-dark     { background: linear-gradient(135deg,#0a0a0a 0%,#222222 55%,#555555 100%); }
+  .art-navy     { background: linear-gradient(135deg,#0a0a1a 0%,#1a1a4a 60%,#3333aa 100%); }
+  .art-ember    { background: linear-gradient(135deg,#1a0d0d 0%,#4d1a00 60%,#aa4400 100%); }
+  .art-forest   { background: linear-gradient(135deg,#001a0a 0%,#003322 60%,#006644 100%); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .right-sidebar { display: none; }
+    .hero-sidebar { display: none; }
+    .hero-title { font-size: 22px; }
+    .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .nav-links .nav-link:nth-child(n+3) { display: none; }
+    .sale-banner { flex-direction: column; align-items: flex-start; }
+    .special-img { width: 100px; height: 56px; }
+    .special-price-col { width: 90px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="header-topbar">
+  <a href="#">Ayuda</a>
+  <a href="#">Tu cuenta</a>
+  <a href="#">Tiendas de Steam</a>
+  <a href="#">Español</a>
+</div>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <div class="nav-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Steam logo">
+      <circle cx="14" cy="14" r="13" fill="#67c1f5"/>
+      <circle cx="14" cy="14" r="8" fill="#1b2838"/>
+      <circle cx="14" cy="14" r="4" fill="#67c1f5"/>
+      <path d="M14 1 L15.5 6 L14 5 L12.5 6 Z" fill="#67c1f5"/>
+      <path d="M14 27 L12.5 22 L14 23 L15.5 22 Z" fill="#67c1f5"/>
+      <path d="M1 14 L6 12.5 L5 14 L6 15.5 Z" fill="#67c1f5"/>
+      <path d="M27 14 L22 15.5 L23 14 L22 12.5 Z" fill="#67c1f5"/>
+    </svg>
+    <span class="nav-logo-text">Steam</span>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" href="#">Tienda</a>
+    <a class="nav-link" href="#">Comunidad</a>
+    <a class="nav-link" href="#">Acerca de</a>
+    <a class="nav-link" href="#">Soporte</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-login">Iniciar sesión</button>
+    <button class="btn-install">Instalar Steam</button>
+  </div>
+</nav>
+
+<!-- SEARCH BAR -->
+<div class="search-bar">
+  <div class="search-input-wrap">
+    <input class="search-input" type="text" placeholder="Buscar en la tienda...">
+    <span class="search-icon">&#128269;</span>
+  </div>
+</div>
+
+<!-- FEATURED HERO -->
+<div class="hero-section">
+  <p class="hero-label">Destacado y recomendado</p>
+  <div class="hero-wrap">
+    <!-- Main featured game -->
+    <div class="hero-main">
+      <div class="hero-bg"></div>
+      <div class="hero-grid-overlay"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <div class="hero-platform-icons">
+          <div class="platform-icon">W</div>
+          <div class="platform-icon">M</div>
+          <div class="platform-icon">L</div>
+        </div>
+        <h2 class="hero-title">CYBERVOID: Zero Hour</h2>
+        <div class="hero-tags">
+          <span class="tag">Acción</span>
+          <span class="tag">RPG</span>
+          <span class="tag">Mundo abierto</span>
+          <span class="tag">Ciencia ficción</span>
+          <span class="tag">Cooperativo</span>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-price-block">
+            <span class="discount-badge">-40%</span>
+            <div class="prices">
+              <span class="price-orig">$29.99 USD</span>
+              <span class="price-final">$17.99 USD</span>
+            </div>
+          </div>
+          <button class="btn-add-cart">Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar mini list -->
+    <div class="hero-sidebar">
+      <div class="sidebar-item active">
+        <div class="sidebar-thumb art-navy"></div>
+        <div class="sidebar-info">
+          <div class="sidebar-name">DARK REALM</div>
+          <div class="sidebar-price">$19.99 USD</div>
+        </div>
+      </div>
+      <div class="sidebar-item">
+        <div class="sidebar-thumb art-ember"></div>
+        <div class="sidebar-info">
+          <div class="sidebar-name">EMBER WARS</div>
+          <div class="sidebar-price"><span class="sidebar-disc">-25%</span>$14.99</div>
+        </div>
+      </div>
+      <div class="sidebar-item">
+        <div class="sidebar-thumb art-forest"></div>
+        <div class="sidebar-info">
+          <div class="sidebar-name">OCEAN PROTOCOL</div>
+          <div class="sidebar-price" style="color:#4dce52;">Gratis</div>
+        </div>
+      </div>
+      <div class="sidebar-item">
+        <div class="sidebar-thumb art-pink"></div>
+        <div class="sidebar-info">
+          <div class="sidebar-name">PHANTOM CORE</div>
+          <div class="sidebar-price">$39.99 USD</div>
+        </div>
+      </div>
+      <div class="sidebar-item">
+        <div class="sidebar-thumb art-dark"></div>
+        <div class="sidebar-info">
+          <div class="sidebar-name">STEEL HORIZON</div>
+          <div class="sidebar-price"><span class="sidebar-disc">-15%</span>$9.99</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active">Destacados</div>
+  <div class="tab">Nuevo y de tendencia</div>
+  <div class="tab">Más vendidos</div>
+  <div class="tab">Por venir</div>
+  <div class="tab">Especiales</div>
+  <div class="tab">Noticias</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content-wrap">
+  <div class="main-content">
+
+    <!-- Sale banner -->
+    <div class="sale-banner">
+      <div class="sale-banner-text">
+        <h3>&#127881; Ofertas del fin de semana</h3>
+        <p>Hasta 80% de descuento en cientos de títulos. Oferta termina el domingo.</p>
+      </div>
+      <button class="btn-browse">Ver todas las ofertas</button>
+    </div>
+
+    <!-- Popular on sale -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Juegos populares en venta</span>
+        <a class="section-more" href="#">Ver más &rsaquo;</a>
+      </div>
+      <div class="cards-grid">
+
+        <div class="game-card">
+          <div class="game-card-img art-purple"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">NEON DISTRICT</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">RPG · Acción</span>
+              <div class="price-group">
+                <span class="badge-disc">-60%</span>
+                <span class="p-crossed">$24.99</span>
+                <span class="p-now">$9.99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-blue"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">DEEP SPACE COLONY</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Estrategia</span>
+              <div class="price-group">
+                <span class="p-now">$19.99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-orange"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">WILDFIRE RUNNER</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Carreras · Arcade</span>
+              <div class="price-group">
+                <span class="badge-disc">-30%</span>
+                <span class="p-crossed">$14.99</span>
+                <span class="p-now">$10.49</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-green"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">VERDANT LANDS</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Supervivencia</span>
+              <div class="price-group">
+                <span class="p-free">Gratis</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-gold"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">GOLDEN FORTRESS</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Torre defensa</span>
+              <div class="price-group">
+                <span class="badge-disc">-50%</span>
+                <span class="p-crossed">$19.99</span>
+                <span class="p-now">$9.99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-red"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">BLOOD KEEP</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Horror · Acción</span>
+              <div class="price-group">
+                <span class="p-now">$29.99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-teal"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">ABYSSAL DEPTHS</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Aventura · Indie</span>
+              <div class="price-group">
+                <span class="badge-disc">-20%</span>
+                <span class="p-crossed">$12.99</span>
+                <span class="p-now">$10.39</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-card-img art-pink"></div>
+          <div class="game-card-body">
+            <div class="game-card-name">MYSTIC REALM</div>
+            <div class="game-card-bottom">
+              <span class="game-card-genres">Fantasía · RPG</span>
+              <div class="price-group">
+                <span class="p-now">$34.99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Specials section -->
+    <div class="section" style="padding-top: 0;">
+      <div class="section-header">
+        <span class="section-title">Ofertas especiales</span>
+        <a class="section-more" href="#">Ver más &rsaquo;</a>
+      </div>
+      <div class="specials-list">
+
+        <div class="special-item">
+          <div class="special-img art-navy"></div>
+          <div class="special-info">
+            <div class="special-name">DARK REALM: Remastered</div>
+            <div class="special-reviews">&#9733;&#9733;&#9733;&#9733;&#9733; Muy positivas (14,302)</div>
+            <div class="hero-tags" style="margin:0;">
+              <span class="tag" style="font-size:10px;padding:2px 7px;">RPG</span>
+              <span class="tag" style="font-size:10px;padding:2px 7px;">Fantasía oscura</span>
+            </div>
+          </div>
+          <div class="special-price-col">
+            <span class="special-disc">-75%</span>
+            <div class="special-prices">
+              <span class="special-orig">$39.99 USD</span>
+              <span class="special-final">$9.99 USD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="special-item">
+          <div class="special-img art-orange"></div>
+          <div class="special-info">
+            <div class="special-name">EMBER WARS: Complete Edition</div>
+            <div class="special-reviews">&#9733;&#9733;&#9733;&#9733; Positivas (8,741)</div>
+            <div class="hero-tags" style="margin:0;">
+              <span class="tag" style="font-size:10px;padding:2px 7px;">Estrategia</span>
+              <span class="tag" style="font-size:10px;padding:2px 7px;">Multijugador</span>
+            </div>
+          </div>
+          <div class="special-price-col">
+            <span class="special-disc">-50%</span>
+            <div class="special-prices">
+              <span class="special-orig">$49.99 USD</span>
+              <span class="special-final">$24.99 USD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="special-item">
+          <div class="special-img art-purple"></div>
+          <div class="special-info">
+            <div class="special-name">PHANTOM CORE</div>
+            <div class="special-reviews">&#9733;&#9733;&#9733;&#9733;&#9733; Extremadamente positivas (31,090)</div>
+            <div class="hero-tags" style="margin:0;">
+              <span class="tag" style="font-size:10px;padding:2px 7px;">Acción</span>
+              <span class="tag" style="font-size:10px;padding:2px 7px;">Soulslike</span>
+            </div>
+          </div>
+          <div class="special-price-col">
+            <span class="special-disc">-35%</span>
+            <div class="special-prices">
+              <span class="special-orig">$59.99 USD</span>
+              <span class="special-final">$38.99 USD</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="right-sidebar">
+    <div class="rs-section">
+      <p class="rs-title">Explorar categorías</p>
+      <span class="rs-tag">Acción</span>
+      <span class="rs-tag">RPG</span>
+      <span class="rs-tag">Aventura</span>
+      <span class="rs-tag">Estrategia</span>
+      <span class="rs-tag">Simulación</span>
+      <span class="rs-tag">Deportes</span>
+      <span class="rs-tag">Indie</span>
+      <span class="rs-tag">Gratis</span>
+      <span class="rs-tag">Horror</span>
+      <span class="rs-tag">Multijugador</span>
+    </div>
+    <div class="rs-section">
+      <p class="rs-title">Noticias de Steam</p>
+      <div class="rs-news-item">
+        <p class="rs-news-date">25 jun 2026</p>
+        <a class="rs-news-title" href="#">Steam Summer Sale 2026 ha comenzado — hasta 90% off</a>
+      </div>
+      <div class="rs-news-item">
+        <p class="rs-news-date">24 jun 2026</p>
+        <a class="rs-news-title" href="#">Actualización de Steam Deck: nuevas funciones de rendimiento</a>
+      </div>
+      <div class="rs-news-item">
+        <p class="rs-news-date">22 jun 2026</p>
+        <a class="rs-news-title" href="#">Los 10 juegos indie más esperados del verano</a>
+      </div>
+      <div class="rs-news-item">
+        <p class="rs-news-date">20 jun 2026</p>
+        <a class="rs-news-title" href="#">Steam Workshop: nuevas herramientas para creadores</a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content-wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">STEAM</div>
+  <div class="footer-links">
+    <a href="#">Tienda</a>
+    <a href="#">Comunidad</a>
+    <a href="#">Acerca de</a>
+    <a href="#">Soporte</a>
+    <a href="#">Instalar Steam</a>
+    <a href="#">Política de privacidad</a>
+    <a href="#">Acuerdo de suscriptor</a>
+    <a href="#">Reembolsos</a>
+    <a href="#">Cookies legales</a>
+  </div>
+  <div class="footer-copy">
+    <span>© 2026 Valve Corporation. Todos los derechos reservados.</span>
+    <span>Todas las marcas registradas son propiedad de sus respectivos dueños en EE. UU. y otros países.</span>
+    <span>IVA incluido en todos los precios donde corresponda.</span>
+  </div>
+</footer>
+
+<script>
+  // Tab interaction
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Sidebar item interaction
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Card hover sound visual feedback
+  document.querySelectorAll('.game-card, .special-item').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+      this.style.cursor = 'pointer';
+    });
+  });
+</script>
+</body>
+</html>

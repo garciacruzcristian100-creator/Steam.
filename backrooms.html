@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T H E  B A C K R O O M S</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --yellow: #f4d03f;
+            --dark-yellow: #b7950b;
+            --brown: #6e4e28;
+            --dark: #1a1a1a;
+            --amber: #ffbf00;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: var(--yellow);
+            font-family: 'Courier Prime', monospace;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* CRT / VHS EFFECT */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            animation: scanline 8s linear infinite;
+        }
+
+        .crt-overlay::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.1) 50%
+            );
+            background-size: 100% 2px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+            background: radial-gradient(
+                ellipse at center,
+                transparent 0%,
+                transparent 50%,
+                rgba(0,0,0,0.8) 100%
+            );
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            animation: noise 0.5s steps(5) infinite;
+        }
+
+        @keyframes noise {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-2%, -2%); }
+            20% { transform: translate(2%, 2%); }
+            30% { transform: translate(-1%, 1%); }
+            40% { transform: translate(1%, -1%); }
+            50% { transform: translate(-2%, 2%); }
+            60% { transform: translate(2%, -2%); }
+            70% { transform: translate(-1%, -1%); }
+            80% { transform: translate(1%, 1%); }
+            90% { transform: translate(0%, -2%); }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        /* HERO SECTION */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(244, 208, 63, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(244, 208, 63, 0.1) 0%, transparent 50%),
+                linear-gradient(180deg, #0f0f0f 0%, #1a1508 50%, #0f0f0f 100%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 48px,
+                    rgba(244, 208, 63, 0.03) 48px,
+                    rgba(244, 208, 63, 0.03) 50px
+                );
+            pointer-events: none;
+        }
+
+        .flicker {
+            animation: flicker 4s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            5% { opacity: 0.8; }
+            10% { opacity: 1; }
+            15% { opacity: 0.4; }
+            20% { opacity: 1; }
+            50% { opacity: 0.9; }
+            52% { opacity: 0.3; }
+            54% { opacity: 1; }
+            90% { opacity: 1; }
+            92% { opacity: 0.6; }
+            94% { opacity: 1; }
+        }
+
+        .title {
+            font-size: clamp(2rem, 8vw, 6rem);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--yellow);
+            text-shadow: 
+                0 0 10px rgba(244, 208, 63, 0.5),
+                0 0 20px rgba(244, 208, 63, 0.3),
+                0 0 40px rgba(244, 208, 63, 0.2);
+            z-index: 10;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            letter-spacing: 0.5em;
+            color: var(--dark-yellow);
+            margin-top: 1rem;
+            opacity: 0.8;
+            z-index: 10;
+        }
+
+        .status-bar {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 2rem;
+            font-size: 0.75rem;
+            color: var(--dark-yellow);
+            z-index: 10;
+            border: 1px solid rgba(244, 208, 63, 0.3);
+            padding: 0.8rem 2rem;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* LEVELS SECTION */
+        .levels {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: var(--yellow);
+            border-bottom: 1px solid rgba(244, 208, 63, 0.3);
+            padding-bottom: 1rem;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, rgba(244, 208, 63, 0.05) 0%, rgba(0,0,0,0.8) 100%);
+            border: 1px solid rgba(244, 208, 63, 0.2);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(244, 208, 63, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .level-card:hover::before {
+            left: 100%;
+        }
+
+        .level-card:hover {
+            border-color: var(--yellow);
+            box-shadow: 0 0 30px rgba(244, 208, 63, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .level-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: rgba(244, 208, 63, 0.2);
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-family: 'Special Elite', cursive;
+        }
+
+        .level-name {
+            font-size: 1.5rem;
+            color: var(--yellow);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .level-desc {
+            color: #888;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .danger-level {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border: 1px solid;
+            font-size: 0.75rem;
+            margin-top: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .danger-low { color: #7cb342; border-color: #7cb342; }
+        .danger-med { color: var(--amber); border-color: var(--amber); }
+        .danger-high { color: #e53935; border-color: #e53935; }
+
+        /* CORRIDOR VISUAL */
+        .corridor-section {
+            height: 60vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0a;
+        }
+
+        .corridor {
+            width: 100%;
+            height: 100%;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .corridor-inner {
+            width: 300px;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: moveCorridor 10s linear infinite;
+        }
+
+        .wall {
+            position: absolute;
+            background: 
+                linear-gradient(180deg, #2a2215 0%, #1a1508 100%);
+            border: 1px solid rgba(244, 208, 63, 0.2);
+        }
+
+        .wall::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 20px,
+                rgba(244, 208, 63, 0.05) 20px,
+                rgba(244, 208, 63, 0.05) 22px
+            );
+        }
+
+        .wall-left { 
+            width: 400px; 
+            height: 200px; 
+            left: -400px; 
+            transform: rotateY(90deg); 
+            transform-origin: right;
+        }
+        .wall-right { 
+            width: 400px; 
+            height: 200px; 
+            right: -400px; 
+            transform: rotateY(-90deg); 
+            transform-origin: left;
+        }
+        .wall-top { 
+            width: 300px; 
+            height: 400px; 
+            top: -400px; 
+            transform: rotateX(-90deg); 
+            transform-origin: bottom;
+        }
+        .wall-bottom { 
+            width: 300px; 
+            height: 400px; 
+            bottom: -400px; 
+            transform: rotateX(90deg); 
+            transform-origin: top;
+            background: 
+                linear-gradient(180deg, #3d2b16 0%, #2a1d0e 100%);
+        }
+        .wall-back { 
+            width: 300px; 
+            height: 200px; 
+            transform: translateZ(-400px);
+            background: 
+                radial-gradient(ellipse at center, rgba(244, 208, 63, 0.1) 0%, transparent 70%),
+                linear-gradient(180deg, #2a2215 0%, #1a1508 100%);
+        }
+
+        @keyframes moveCorridor {
+            0% { transform: translateZ(0); }
+            100% { transform: translateZ(400px); }
+        }
+
+        /* TERMINAL SECTION */
+        .terminal {
+            background: #000;
+            border: 1px solid rgba(244, 208, 63, 0.3);
+            padding: 2rem;
+            max-width: 800px;
+            margin: 3rem auto;
+            font-family: 'Courier Prime', monospace;
+            position: relative;
+        }
+
+        .terminal::before {
+            content: '> SYSTEM.LOG';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #0a0a0a;
+            padding: 0 10px;
+            color: var(--yellow);
+            font-size: 0.8rem;
+        }
+
+        .terminal-line {
+            margin: 0.5rem 0;
+            opacity: 0;
+            animation: typeIn 0.5s forwards;
+        }
+
+        .terminal-line:nth-child(1) { animation-delay: 0.5s; }
+        .terminal-line:nth-child(2) { animation-delay: 1s; }
+        .terminal-line:nth-child(3) { animation-delay: 1.5s; }
+        .terminal-line:nth-child(4) { animation-delay: 2s; }
+        .terminal-line:nth-child(5) { animation-delay: 2.5s; }
+        .terminal-line:nth-child(6) { animation-delay: 3s; }
+
+        @keyframes typeIn {
+            to { opacity: 1; }
+        }
+
+        .prompt {
+            color: var(--yellow);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: var(--yellow);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(244, 208, 63, 0.2);
+            color: #555;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+        }
+
+        /* PARTICLES */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(244, 208, 63, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-10vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* GLITCH TEXT */
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff0000;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00ff00;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(14px, 9999px, 76px, 0); }
+            20% { clip: rect(89px, 9999px, 21px, 0); }
+            40% { clip: rect(12px, 9999px, 93px, 0); }
+            60% { clip: rect(67px, 9999px, 34px, 0); }
+            80% { clip: rect(45px, 9999px, 78px, 0); }
+            100% { clip: rect(23px, 9999px, 56px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(65px, 9999px, 99px, 0); }
+            20% { clip: rect(12px, 9999px, 45px, 0); }
+            40% { clip: rect(78px, 9999px, 23px, 0); }
+            60% { clip: rect(34px, 9999px, 67px, 0); }
+            80% { clip: rect(91px, 9999px, 12px, 0); }
+            100% { clip: rect(56px, 9999px, 89px, 0); }
+        }
+
+        /* WARNING TAPE */
+        .warning-tape {
+            background: repeating-linear-gradient(
+                45deg,
+                #000,
+                #000 10px,
+                var(--yellow) 10px,
+                var(--yellow) 20px
+            );
+            height: 30px;
+            width: 100%;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warning-tape::after {
+            content: 'NO CLIP ZONE - PROCEED WITH CAUTION';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-weight: bold;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            white-space: nowrap;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            .status-bar {
+                flex-direction: column;
+                gap: 0.5rem;
+                font-size: 0.6rem;
+            }
+            .corridor-inner {
+                transform: scale(0.5);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EFFECTS OVERLAYS -->
+    <div class="crt-overlay"></div>
+    <div class="vignette"></div>
+    <div class="noise"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1 class="title glitch flicker" data-text="THE BACKROOMS">THE BACKROOMS</h1>
+        <p class="subtitle flicker">SI ESCUCHAS ALGO, NO ES EL VIENTO</p>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="blink">●</span>
+                <span>NIVEL ACTUAL: 0</span>
+            </div>
+            <div class="status-item">
+                <span>ENTIDADES: DESCONOCIDAS</span>
+            </div>
+            <div class="status-item">
+                <span>SEÑAL: INESTABLE</span>
+            </div>
+            <div class="status-item">
+                <span id="clock">00:00:00</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="warning-tape"></div>
+
+    <!-- LEVELS -->
+    <section class="levels">
+        <h2 class="section-title">NIVELES DOCUMENTADOS</h2>
+        
+        <div class="level-grid">
+            <div class="level-card">
+                <span class="level-number">0</span>
+                <h3 class="level-name">The Lobby</h3>
+                <p class="level-desc">
+                    El nivel inicial. Kilómetros de habitaciones vacías con paredes amarillentas, 
+                    moqueta húmeda y el zumbido de luces fluorescentes. No hay inicio ni fin.
+                </p>
+                <span class="danger-level danger-low">SEGURIDAD: CLASE 1</span>
+            </div>
+
+            <div class="level-card">
+                <span class="level-number">1</span>
+                <h3 class="level-name">Habitable Zone</h3>
+                <p class="level-desc">
+                    Almacenes interminables con concreto húmedo. Máquinas distantes. 
+                    El agua no es segura para consumir. Escuchas pasos que no son los tuyos.
+                </p>
+                <span class="danger-level danger-med">SEGURIDAD: CLASE 2</span>
+            </div>
+
+            <div class="level-card">
+                <span class="level-number">2</span>
+                <h3 class="level-name">Pipe Dreams</h3>
+                <p class="level-desc">
+                    Túneles de mantenimiento con tuberías oscilantes. Temperatura extrema. 
+                    La oscuridad es completa entre las luces parpadeantes. Corre.
+                </p>
+                <span class="danger-level danger-high">SEGURIDAD: CLASE 4</span>
+            </div>
+
+            <div class="level-card">
+                <span class="level-number">!</span>
+                <h3 class="level-name">The End</h3>
+                <p class="level-desc">
+                    Una biblioteca falsa. Libros en blanco. Puertas que no llevan a ninguna parte. 
+                    Es una trampa. No te quedes mucho tiempo.
+                </p>
+                <span class="danger-level danger-high">SEGURIDAD: DESCONOCIDA</span>
+            </div>
+
+            <div class="level-card">
+                <span class="level-number">37</span>
+                <h3 class="level-name">Poolrooms</h3>
+                <p class="level-desc">
+                    Espacios sumergidos en agua de cloro. Azulejos blancos infinitos. 
+                    Silencio absoluto bajo el agua. Algo se mueve en las profundidades.
+                </p>
+                <span class="danger-level danger-med">SEGURIDAD: CLASE 3</span>
+            </div>
+
+            <div class="level-card">
+                <span class="level-number">94</span>
+                <h3 class="level-name">Motion</h3>
+                <p class="level-desc">
+                    Un paisaje de animación suspendida. Colores demasiado brillantes. 
+                    Entidades de dibujos animados que no deberían existir. No te acerques.
+                </p>
+                <span class="danger-level danger-high">SEGURIDAD: CLASE 5</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D CORRIDOR -->
+    <section class="corridor-section">
+        <div class="corridor">
+            <div class="corridor-inner">
+                <div class="wall wall-left"></div>
+                <div class="wall wall-right"></div>
+                <div class="wall wall-top"></div>
+                <div class="wall wall-bottom"></div>
+                <div class="wall wall-back"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TERMINAL -->
+    <div class="terminal">
+        <div class="terminal-line"><span class="prompt">></span> Iniciando protocolo de supervivencia...</div>
+        <div class="terminal-line"><span class="prompt">></span> Cargando datos del nivel 0...</div>
+        <div class="terminal-line"><span class="prompt">></span> ADVERTENCIA: Entidades detectadas a 500m</div>
+        <div class="terminal-line"><span class="prompt">></span> Intentando conexión con M.E.G...</div>
+        <div class="terminal-line"><span class="prompt">></span> ERROR: Señal perdida</div>
+        <div class="terminal-line"><span class="prompt">></span> Estás solo ahora. <span class="cursor"></span></div>
+    </div>
+
+    <div class="warning-tape"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>NO HAY ESCAPE. NO HAY SALIDA. SOLO LOS BACKROOMS.</p>
+        <p style="margin-top: 1rem; font-size: 0.7rem; opacity: 0.5;">
+            [DATOS RECUPERADOS // M.E.G. ARCHIVOS // 1988-2026]
+        </p>
+    </footer>
+
+    <script>
+        // RELOJ EN TIEMPO REAL
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('es-ES', { hour12: false });
+            document.getElementById('clock').textContent = time;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // GENERAR PARTÍCULAS DE POLVO
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 20) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // EFECTO DE PARPADEO ALEATORIO EN TARJETAS
+        const cards = document.querySelectorAll('.level-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.filter = 'brightness(1.2)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.filter = 'brightness(1)';
+            });
+        });
+
+        // SONIDO AMBIENTAL SIMULADO (VISUAL)
+        let audioContext = null;
+        document.body.addEventListener('click', () => {
+            if (!audioContext) {
+                // Aquí podrías agregar audio real si lo deseas
+                console.log('Ambiente cargado...');
+            }
+        });
+
+        // EFECTO DE DISTORSIÓN EN MOUSE MOVE
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            document.querySelector('.hero').style.background = `
+                radial-gradient(ellipse at ${20 + x * 10}% ${50 + y * 10}%, rgba(244, 208, 63, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at ${80 - x * 10}% ${50 - y * 10}%, rgba(244, 208, 63, 0.1) 0%, transparent 50%),
+                linear-gradient(180deg, #0f0f0f 0%, #1a1508 50%, #0f0f0f 100%)
+            `;
+        });
+    </script>
+</body>
+</html>
